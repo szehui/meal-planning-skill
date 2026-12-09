@@ -1,0 +1,8 @@
+{
+  "_meta": {
+    "description": "Source of truth for the meal-planning repeat-avoidance + feedback layer. One entry per recipe the user ACCEPTS from a weekly proposal. Fill user_rating / cooked_again / notes after cooking via `update_history.py rate`.",
+    "lookback_weeks": 4,
+    "schema_version": 1
+  },
+  "recipes": []
+}
