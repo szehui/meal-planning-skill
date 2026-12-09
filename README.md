@@ -46,7 +46,7 @@ references/
 scripts/
   meal_weather.py            # fetch + classify Open-Meteo forecast (no API key)
   update_history.py          # accept / rate / reject / pending / recent
-  test_meal_weather.py       # 12 classification tests
+  test_meal_weather.py       # 11 classification tests
   test_update_history.py     # 4 history-flow tests
 examples/                    # TEMPLATES — copy into your data dir, then edit
   preferences.example.md
@@ -220,7 +220,7 @@ Hard-won gotchas — read these before you trust a run.
 
 ```
 cd scripts
-python3 test_meal_weather.py      # 12 weather-classification cases
+python3 test_meal_weather.py      # 11 weather-classification cases
 python3 test_update_history.py    # 4 history-flow cases (runs against temp dirs)
 ```
 
