@@ -36,7 +36,7 @@ Collect these from the user (ask only what's missing — infer sensible defaults
 | Cuisine preferences | any | Italian, Asian, Mexican |
 | Max cooking time | none | 30 minutes |
 | Serving size | 2 adults | 4 (2 adults + 2 kids) |
-| Vegetarian preference | yes (preferred) | yes / no |
+| Vegetarian preference | mostly (≤1 meat recipe per set) | mostly / strict / no |
 | Minimum servings | 4 | 6 |
 | Quick-prep night (at least one recipe) | yes, ≤20 min prep | yes / no |
 | Holds well after cooking (staggered dining) | yes | yes / no |
@@ -71,7 +71,7 @@ Fetch the 7-day forecast for the location (default Richmond, VA) via Open-Meteo.
 1. **Construct search queries** combining cuisine prefs + dietary restrictions + weather cue (from `references/weather-rules.md`) + "dinner recipe". Make 2–3 queries for variety.
 2. **Search in parallel** using `web_search`. Target 2–3 recipes per day needed.
 3. **Extract recipes** using `web_extract`. High-authority sources now extract cleanly: NYT Cooking, Serious Eats, Bon Appétit, America's Test Kitchen, plus WordPress food blogs (The Woks of Life, Cookie and Kate, Minimalist Baker, Smitten Kitchen). All carry JSON-LD recipe schema. Capture nutrition facts where available (calories, sodium per serving).
-4. **Select recipes** — one per day, maximizing variety (no duplicate cuisines on consecutive days, vary protein sources). Prefer vegetarian recipes when the user preference is set. Match each day's weather classification to the meal category where possible.
+4. **Select recipes** — one per day, maximizing variety (no duplicate cuisines on consecutive days, vary protein sources). Sze's standing preference is "mostly vegetarian": default the set to vegetarian, and allow at most ONE meat recipe in the whole weekly set. Match each day's weather classification to the meal category where possible.
 5. **Validate** each recipe against exclusions, cooking time constraints, minimum servings (≥ 4), and sodium limits. If a recipe violates a constraint, search for a replacement.
 6. **Verify nutrition** — for each selected recipe, confirm nutrition facts are present and sodium is within an acceptable tier (see `references/nutrition-sodium-rules.md`): ≤800 mg/serving acceptable; 800–1200 mg acceptable only with low-sodium swaps; >1200 mg reject unless user overrides. Flag recipes missing nutrition data for review.
 7. **Scheduling fit** — if a quick-prep / staggered-dining night is flagged (e.g., busy Monday, not everyone eating at once): ensure at least one recipe that week has prep ≤ 20 min AND holds well sitting warm 1–2 hours (soups, stews, braises — not fried/creamy items that break or overcook). Tag it on the plan and slot it on the busy night. Judge by active hands-on prep (chopping, opening cans, mashing), not total time — recipes often publish only total time, and a 25-min-total blended soup is ~5 min of active prep and still clears the bar.
@@ -80,7 +80,7 @@ Fetch the 7-day forecast for the location (default Richmond, VA) via Open-Meteo.
 - Must match ALL dietary restrictions and exclusions
 - Must be within cooking time limit (if specified)
 - Must meet minimum servings (≥ 4 portions)
-- Prefer vegetarian recipes when the user preference is set
+- Diet gate: "mostly vegetarian" = the set is vegetarian except for at most one meat recipe
 - Prefer recipes that publish nutrition facts (calories, sodium per serving)
 - Match the day's weather classification where possible (see `references/weather-rules.md`)
 - **Quick-prep nights: at least one recipe with prep ≤ 20 min that holds well after cooking**
@@ -188,7 +188,7 @@ Feedback captured:
 
 - [ ] Every recipe matches all dietary restrictions and exclusions
 - [ ] Every recipe meets minimum servings (≥ 4 portions)
-- [ ] Vegetarian preference respected where set
+- [ ] Diet gate respected (mostly vegetarian = ≤1 meat recipe in the set)
 - [ ] Nutrition facts present and sodium verified as acceptable for every recipe
 - [ ] If weather-aware was requested: forecast classifies each day and meals match (cold→warm food, hot→light food, rain→comfort)
 - [ ] Quick-prep night covered: at least one recipe with prep ≤20 min that holds well after cooking
