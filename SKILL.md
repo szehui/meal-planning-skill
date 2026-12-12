@@ -24,7 +24,7 @@ Generate a weekly dinner plan with recipes sourced from the web and a smart cons
 
 ## Input Parameters
 
-Collect these from the user (ask only what's missing — infer sensible defaults). **Stored standing preferences live in the data directory (see [Data Directory](#data-directory--portability)) — load `preferences.md` first and use as defaults.** A per-request instruction overrides a stored preference.
+Collect these from the user (ask only what's missing — infer sensible defaults). **Stored standing preferences live in the data directory (see [Data Directory](#data-directory--portability)) — load `preferences.md` first; it is AUTHORITATIVE and overrides this skill's defaults, not merely a source of defaults.** A per-request instruction overrides a stored preference.
 
 | Parameter | Default | Example |
 |---|---|---|
@@ -46,6 +46,16 @@ Collect these from the user (ask only what's missing — infer sensible defaults
 Persistent state lives **outside** the skill, in a data directory. Default:
 `~/personal-wiki/projects/recipe-planner/` — override with the `RECIPE_PLANNER_ROOT`
 environment variable (read by `scripts/update_history.py`).
+
+> **`preferences.md` is the authority, not this skill.** The Friday cron (job `6510da0ff52b`)
+> loads that file directly and its prompt defers to it. Editing SKILL.md alone will NOT change
+> cron behavior — a preference change must land in `preferences.md`. Authority order:
+> `preferences.md` → the session instruction → this skill → the cron prompt.
+>
+> **Two-clone hazard:** `~/personal-wiki` and `~/wiki` are separate clones of the *same* repo
+> (`szehui/personal-wiki.git`). The cron reads `~/personal-wiki/...`. An edit made only in
+> `~/wiki/...` is invisible to the cron and silently does nothing. Edit `~/personal-wiki` first,
+> then sync the other clone.
 
 | File | Purpose |
 |---|---|
@@ -155,11 +165,18 @@ Feedback captured:
 
 ## Weekly Cron
 
-**Fridays at 10:00 am ET.** Job generates the coming week's proposal and posts to Discord home channel.
+**Fridays at 10:00 am ET.** Job generates the coming week's proposal and posts to the delivery channel (e.g. Discord home channel).
 
 - Input: `preferences.md` + `cooked-history.json` + latest weather forecast.
 - Output: proposal message + append pending plan to `cooked-history.md`.
 - Failure handling: if weather/extraction fails, post what it has + note the gap rather than shipping a bad plan.
+
+**Job wiring (required — without this the Phase 5 gate deadlocks):**
+- **Enable the `web` and `terminal` toolsets on the job.** A cron run is a fresh agent session with no chat context; without these it cannot search, extract, or run the scripts.
+- **Run `scripts/update_history.py pending` FIRST.** If it prints anything other than `none`, list those recipes, ask for ratings, and **stop** — do not generate a new proposal that run.
+- **Make delivery continuable (`attach_to_session: true`).** The gate asks a question and stops; the answer arrives as a normal chat reply. A fire-and-forget cron has no listener for it, so the loop never resumes. Create the job from the target thread with continuation on.
+- **The cron prompt must be fully self-contained** — spell out paths, the pending-check-first rule, the exclude-set commands (`update_history.py recent --weeks 4` plus `rejected-recipes.md`), and "record accepted only after the user confirms."
+- Acceptance is recorded in chat, not by the cron: the job only proposes; the user's reply is what triggers `update_history.py accept`.
 
 ## Recipe Extraction Notes
 
